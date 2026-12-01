@@ -48,13 +48,22 @@ public class StorePage extends BasePage {
         click(MENU_BUTTON);
         waitForVisible(MENU_PANEL);
         // Bootstrap animates the collapse; links report empty text until the panel has finished expanding.
-        waitUntil(d -> d.findElement(MENU_PANEL).getAttribute("class").contains("in"));
-        waitUntil(d -> d.findElements(MENU_CATEGORIES).stream().anyMatch(e -> !e.getText().trim().isEmpty()));
+        waitUntil(d -> {
+            String cls = d.findElement(MENU_PANEL).getAttribute("class");
+            return cls.contains("in") && !cls.contains("collapsing");
+        });
+        waitUntil(d -> d.findElements(MENU_CATEGORIES).stream().allMatch(e -> !categoryText(e).isEmpty()));
         return this;
     }
 
+    /** Uses textContent rather than getText so links clipped by the collapse container still report their label. */
+    private static String categoryText(WebElement e) {
+        String t = e.getDomProperty("textContent");
+        return t == null ? "" : t.trim();
+    }
+
     public List<String> menuCategories() {
-        return waitForAll(MENU_CATEGORIES).stream().map(e -> e.getText().trim()).filter(t -> !t.isEmpty()).toList();
+        return waitForAll(MENU_CATEGORIES).stream().map(StorePage::categoryText).filter(t -> !t.isEmpty()).toList();
     }
 
     public CategoryPage chooseCategory(String name) {
