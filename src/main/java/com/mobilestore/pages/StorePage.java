@@ -47,6 +47,9 @@ public class StorePage extends BasePage {
     public StorePage openMenu() {
         click(MENU_BUTTON);
         waitForVisible(MENU_PANEL);
+        // Bootstrap animates the collapse; links report empty text until the panel has finished expanding.
+        waitUntil(d -> d.findElement(MENU_PANEL).getAttribute("class").contains("in"));
+        waitUntil(d -> d.findElements(MENU_CATEGORIES).stream().anyMatch(e -> !e.getText().trim().isEmpty()));
         return this;
     }
 
