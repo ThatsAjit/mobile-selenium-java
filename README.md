@@ -22,7 +22,7 @@ Notes:
 - The "no products" message is not the first paragraph of the content area, so message checks look
   through all content paragraphs.
 
-## Features and scenarios (11)
+## Features and scenarios (16)
 
 | Feature (tag) | Scenario |
 |---|---|
@@ -37,6 +37,11 @@ Notes:
 | product | Removing the item empties the cart |
 | account (`@account`) | Registering a new account, logging out and logging back in |
 | account | Registration requires the mandatory fields and the privacy policy |
+| compare (`@compare`) | Adding a phone to the comparison shows a success message |
+| compare | Two phones are compared side by side with their prices |
+| compare | Switching the currency to Euro converts the price and the cart total |
+| compare | A review needs a rating |
+| compare | A review needs at least 25 characters |
 
 ## Running
 
@@ -78,13 +83,13 @@ src/main/java/com/mobilestore/
   config/ConfigReader.java          settings with property/env overrides
   driver/DriverFactory.java         WebDriver per scenario with Chromium mobile emulation
   pages/                            BasePage, StorePage (responsive header), CategoryPage, SearchPage,
-                                    ProductPage, CartPage, AccountPages
+                                    ProductPage, CartPage, ComparePage, AccountPages
 src/test/java/com/mobilestore/bdd/
   runners/TestRunner.java           Cucumber + TestNG entry point, report plugins
   hooks/Hooks.java                  browser per scenario, screenshot on failure
   context/ScenarioContext.java      state shared between steps
-  steps/                            NavigationSteps, CartSteps, AccountSteps
+  steps/                            NavigationSteps, CartSteps, AccountSteps, CompareSteps
 src/test/resources/
-  features/                         navigation, search, product, account
+  features/                         navigation, search, product, account, compare
   config.properties
 ```
