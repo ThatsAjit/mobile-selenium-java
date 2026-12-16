@@ -2,6 +2,10 @@ package com.mobilestore.pages;
 
 import com.mobilestore.config.ConfigReader;
 import org.openqa.selenium.By;
+import java.time.Duration;
+import org.openqa.selenium.support.ui.WebDriverWait;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -40,13 +44,33 @@ public class StorePage extends BasePage {
         return driver.findElement(MENU_BUTTON).isDisplayed();
     }
 
+    private boolean isMenuExpanded() {
+        return driver.findElements(MENU_PANEL).stream().anyMatch(WebElement::isDisplayed);
+    }
+
     public boolean isMenuCollapsed() {
         return !driver.findElement(MENU_PANEL).isDisplayed();
     }
 
+    /**
+     * Opens the collapsed menu. A toggle click can be lost while a success alert ("added to your product
+     * comparison") overlaps it at the top of the page (a native click is intercepted), so the toggle is clicked
+     * through JavaScript and a click that does not expand the panel is retried.
+     */
     public StorePage openMenu() {
-        click(MENU_BUTTON);
-        waitForVisible(MENU_PANEL);
+        TimeoutException last = null;
+        for (int attempt = 0; attempt < 3 && !isMenuExpanded(); attempt++) {
+            ((JavascriptExecutor) driver).executeScript("arguments[0].click();", waitForVisible(MENU_BUTTON));
+            try {
+                new WebDriverWait(driver, Duration.ofSeconds(5)).until(ExpectedConditions.visibilityOfElementLocated(MENU_PANEL));
+            } catch (TimeoutException e) {
+                last = e;
+                log.warn("Menu did not expand on attempt {}; retrying", attempt + 1);
+            }
+        }
+        if (!isMenuExpanded() && last != null) {
+            throw last;
+        }
         // Bootstrap animates the collapse; links report empty text until the panel has finished expanding.
         waitUntil(d -> {
             String cls = d.findElement(MENU_PANEL).getAttribute("class");
